@@ -1,1 +1,631 @@
-PLACEHOLDER_TO_BE_REPLACED_WITH_FULL
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Depo Stok Yönetim Sistemi</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root {
+  --bg: #f8fafc;
+  --bg-2: #ffffff;
+  --card: #ffffff;
+  --card-2: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --muted: #64748b;
+  --accent: #2563eb;
+  --accent-2: #3b82f6;
+  --success: #059669;
+  --warning: #d97706;
+  --danger: #dc2626;
+  --orange: #ea580c;
+  --purple: #7c3aed;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+.app { max-width: 1400px; margin: 0 auto; padding: 20px; }
+
+/* Top Bar */
+.topbar {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 24px; flex-wrap: wrap; gap: 16px;
+}
+.logo { display: flex; align-items: center; gap: 12px; }
+.logo-icon {
+  width: 44px; height: 44px; background: linear-gradient(135deg, var(--accent), #1d4ed8);
+  border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
+}
+.logo h1 { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em; }
+.logo span { color: var(--muted); font-size: 0.8rem; font-weight: 500; }
+.top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 0.875rem;
+  border: none; cursor: pointer; transition: all .15s;
+}
+.btn-primary { background: var(--accent); color: white; }
+.btn-primary:hover { background: #2563eb; }
+.btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+.btn-secondary:hover { background: var(--card-2); }
+.btn-success { background: var(--success); color: white; }
+.btn-danger { background: var(--danger); color: white; }
+.btn-ghost { background: transparent; color: var(--muted); }
+.btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
+
+/* Tabs */
+.tabs {
+  display: flex; gap: 4px; background: #e2e8f0; padding: 4px;
+  border-radius: 12px; margin-bottom: 20px; width: fit-content;
+}
+.tab.active { background: white; color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+
+/* Stats */
+.stats {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px; margin-bottom: 24px;
+}
+.stat {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 18px 20px; position: relative;
+}
+.stat .icon { position: absolute; right: 16px; top: 16px; font-size: 1.5rem; opacity: .3; }
+.stat .value { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.03em; }
+.stat .label { color: var(--muted); font-size: 0.8rem; font-weight: 500; margin-top: 2px; }
+.stat .sub { font-size: 0.75rem; margin-top: 8px; color: var(--success); }
+
+/* Toolbar */
+.toolbar {
+  display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; align-items: center;
+}
+.search {
+  flex: 1; min-width: 240px; position: relative;
+}
+.search input {
+  width: 100%; padding: 12px 16px 12px 40px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  color: var(--text); font-size: 0.9rem;
+}
+.search::before {
+  content: "⌕"; position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  color: var(--muted); font-size: 1.1rem;
+}
+select, .input {
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  color: var(--text); padding: 11px 14px; font-size: 0.9rem;
+}
+select:focus, .input:focus, input:focus {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59,130,246,.15);
+}
+
+/* Table */
+.table-wrap {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+}
+table { width: 100%; border-collapse: collapse; }
+th {
+  text-align: left; padding: 13px 16px; background: #f1f5f9;
+  font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+  color: var(--muted); border-bottom: 1px solid var(--border);
+}
+td { padding: 13px 16px; border-bottom: 1px solid #e2e8f0; }
+tr:hover td { background: #f8fafc; }
+.pname { font-weight: 600; }
+.unit { color: var(--muted); font-size: 0.78rem; }
+.badge {
+  display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 600;
+}
+.b-ambalaj { background: #dbeafe; color: #1e40af; }
+.b-icecek { background: #d1fae5; color: #065f46; }
+.b-temizlik { background: #ede9fe; color: #5b21b6; }
+.b-gida { background: #ffedd5; color: #9a3412; }
+.b-diger { background: #f1f5f9; color: #475569; }
+.b-kirtasiye { background: #fef3c7; color: #92400e; }
+.b-paslanmaz { background: #e0f2fe; color: #0c4a6e; }
+.b-gida { background: rgba(249,115,22,.15); color: #fdba74; }
+.b-diger { background: rgba(148,163,184,.15); color: #cbd5e1; }
+.qty { font-weight: 700; font-variant-numeric: tabular-nums; font-size: 1.05rem; }
+.qty.low { color: var(--orange); }
+.qty.zero { color: var(--danger); }
+.progress {
+  width: 80px; height: 6px; background: #334155; border-radius: 3px; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 8px;
+}
+.progress-bar { height: 100%; border-radius: 3px; }
+.actions { display: flex; gap: 4px; justify-content: flex-end; }
+
+/* Modals */
+.overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.7); backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px;
+}
+.overlay.active { display: flex; }
+.modal {
+  background: var(--bg-2); border: 1px solid var(--border); border-radius: 20px;
+  width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
+  box-shadow: 0 25px 50px -12px rgba(0,0,0,.6);
+}
+.modal.wide { max-width: 720px; }
+.modal-h { padding: 20px 24px 12px; border-bottom: 1px solid var(--border); font-weight: 700; font-size: 1.15rem; }
+.modal-b { padding: 20px 24px; }
+.modal-f { padding: 16px 24px 20px; display: flex; gap: 10px; border-top: 1px solid var(--border); }
+.fg { margin-bottom: 14px; }
+.fg label { display: block; font-size: 0.75rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .04em; }
+.fg input, .fg select, .fg textarea {
+  width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  color: var(--text); padding: 11px 14px; font-size: 0.95rem;
+}
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+/* History */
+.hist-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 0.85rem;
+}
+.hist-item:last-child { border: none; }
+.hist-in { color: var(--success); font-weight: 700; }
+.hist-out { color: var(--danger); font-weight: 700; }
+
+.empty { text-align: center; padding: 50px 20px; color: var(--muted); }
+.view { display: none; }
+.view.active { display: block; }
+
+footer { margin-top: 40px; text-align: center; color: var(--muted); font-size: 0.8rem; padding: 20px 0 10px; border-top: 1px solid var(--border); }
+
+@media (max-width: 800px) {
+  .app { padding: 12px; }
+  .hide-sm { display: none !important; }
+  .row2, .row3 { grid-template-columns: 1fr; }
+  .actions { flex-direction: column; align-items: stretch; }
+  .stats { grid-template-columns: 1fr 1fr; }
+  .topbar { flex-direction: column; align-items: flex-start; }
+  .tabs { width: 100%; overflow-x: auto; }
+  .tab { padding: 10px 14px; font-size: 0.85rem; white-space: nowrap; }
+  .toolbar { flex-direction: column; align-items: stretch; }
+  .search { min-width: 0; }
+  table { font-size: 0.9rem; }
+  th, td { padding: 10px 8px; }
+  .progress { width: 50px; }
+  .modal { max-width: 100%; margin: 10px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="logo">
+      <div class="logo-icon">📦</div>
+      <div>
+        <h1>Depo Stok</h1>
+        <span>Özay Alşan · Yönetim Sistemi</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-secondary" onclick="exportData()">Dışa Aktar</button>
+      <button class="btn btn-secondary" onclick="importData()">İçe Aktar</button>
+      <button class="btn btn-primary" onclick="openProduct()">+ Ürün Ekle</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="products" onclick="switchTab('products')">Ürünler</div>
+    <div class="tab" data-tab="movements" onclick="switchTab('movements')">Hareketler</div>
+    <div class="tab" data-tab="reports" onclick="switchTab('reports')">Raporlar</div>
+  </div>
+
+  <!-- Products View -->
+  <div class="view active" id="view-products">
+    <div class="stats">
+      <div class="stat">
+        <div class="icon">📊</div>
+        <div class="value" id="sTotal">0</div>
+        <div class="label">Ürün Çeşidi</div>
+      </div>
+      <div class="stat">
+        <div class="icon">📦</div>
+        <div class="value" id="sStock">0</div>
+        <div class="label">Toplam Stok</div>
+      </div>
+      <div class="stat">
+        <div class="icon">⚠️</div>
+        <div class="value" id="sLow">0</div>
+        <div class="label">Kritik Stok</div>
+      </div>
+      <div class="stat">
+        <div class="icon">✅</div>
+        <div class="value" id="sZero">0</div>
+        <div class="label">Stokta Yok</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search">
+        <input type="text" id="search" placeholder="Ürün ara..." oninput="renderProducts()">
+      </div>
+      <select id="filterCat" onchange="renderProducts()">
+        <option value="">Tüm Kategoriler</option>
+        <option>Ambalaj</option>
+        <option>İçecek</option>
+        <option>Temizlik</option>
+        <option>Gıda</option>
+        <option>Kırtasiye</option>
+        <option>Paslanmaz</option>
+        <option>Diğer</option>
+      </select>
+      <select id="sortBy" onchange="renderProducts()">
+        <option value="name">İsim</option>
+        <option value="qty-desc">Stok ↓</option>
+        <option value="qty-asc">Stok ↑</option>
+        <option value="critical">Kritik Önce</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Ürün</th>
+            <th>Kategori</th>
+            <th class="hide-sm">Birim</th>
+            <th class="hide-sm">Min</th>
+            <th>Stok</th>
+            <th style="text-align:right">İşlem</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div id="empty" class="empty" style="display:none">Ürün bulunamadı</div>
+    </div>
+  </div>
+
+  <!-- Movements View -->
+  <div class="view" id="view-movements">
+    <div class="table-wrap" style="padding:16px">
+      <div id="movementsList"></div>
+    </div>
+  </div>
+
+  <!-- Reports View -->
+  <div class="view" id="view-reports">
+    <div class="stats" id="reportStats"></div>
+    <div class="table-wrap" style="margin-top:16px">
+      <table>
+        <thead>
+          <tr><th>Kategori</th><th>Ürün Sayısı</th><th>Toplam Stok</th><th>Kritik</th></tr>
+        </thead>
+        <tbody id="reportBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer>
+    <div style="margin-bottom:8px;font-weight:600;color:var(--text);">Özay Alşan</div>
+    <div>Depo Stok Yönetim Sistemi · Veriler tarayıcınızda saklanır</div>
+    <div style="margin-top:4px;">Son güncelleme: <span id="lastUpdate">—</span></div>
+  </footer>
+</div>
+
+<!-- Product Modal -->
+<div class="overlay" id="productModal">
+  <div class="modal">
+    <div class="modal-h" id="pModalTitle">Yeni Ürün</div>
+    <div class="modal-b">
+      <input type="hidden" id="editId">
+      <div class="fg"><label>Ürün Adı</label><input id="pName" placeholder="Ürün adı"></div>
+      <div class="row2">
+        <div class="fg"><label>Kategori</label>
+          <select id="pCat"><option>Ambalaj</option><option>İçecek</option><option>Temizlik</option><option>Gıda</option><option>Kırtasiye</option><option>Paslanmaz</option><option>Diğer</option></select>
+        </div>
+        <div class="fg"><label>Birim</label><input id="pUnit" value="Adet"></div>
+      </div>
+      <div class="row2">
+        <div class="fg"><label>Stok</label><input type="number" id="pQty" min="0" value="0"></div>
+        <div class="fg"><label>Min. Stok</label><input type="number" id="pMin" min="0" value="10"></div>
+      </div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-secondary" style="flex:1" onclick="closeModal()">İptal</button>
+      <button class="btn btn-primary" style="flex:1" onclick="saveProduct()">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- Stock Modal -->
+<div class="overlay" id="stockModal">
+  <div class="modal">
+    <div class="modal-h">Stok Hareketi</div>
+    <div class="modal-b">
+      <p id="stockInfo" style="margin-bottom:14px;color:var(--muted)"></p>
+      <input type="hidden" id="stockId">
+      <div class="fg"><label>Miktar</label><input type="number" id="stockAmt" min="1" value="1"></div>
+      <div class="fg"><label>Not</label><input id="stockNote" placeholder="Opsiyonel açıklama"></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-secondary" onclick="closeStock()">İptal</button>
+      <button class="btn btn-success" onclick="doMove('in')">+ Giriş</button>
+      <button class="btn btn-danger" onclick="doMove('out')">− Çıkış</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const INIT = [
+  {id:1,name:"Hamburger Küllahı",cat:"Ambalaj",unit:"Adet",qty:42,min:20},
+  {id:2,name:"Dürüm Küllahı",cat:"Ambalaj",unit:"Adet",qty:13,min:10},
+  {id:3,name:"Yakım Ekmek Küllahı",cat:"Ambalaj",unit:"Adet",qty:13,min:10},
+  {id:4,name:"2'li Hamburger Küllah",cat:"Ambalaj",unit:"Adet",qty:26,min:15},
+  {id:5,name:"4'lü Hamburger Küllah",cat:"Ambalaj",unit:"Adet",qty:6,min:10},
+  {id:6,name:"Tost Torbası",cat:"Ambalaj",unit:"Adet",qty:7,min:10},
+  {id:7,name:"Kağıt Poşet",cat:"Ambalaj",unit:"Adet",qty:13,min:15},
+  {id:8,name:"2'li Yağlı Paket Kağıdı",cat:"Ambalaj",unit:"Paket",qty:8,min:10},
+  {id:9,name:"4'lü Yağlı Paket Kağıdı",cat:"Ambalaj",unit:"Paket",qty:13,min:10},
+  {id:10,name:"Beyaz Hamburger Köfte Kağıdı",cat:"Ambalaj",unit:"Adet",qty:15,min:10},
+  {id:11,name:"Kürdan",cat:"Ambalaj",unit:"Paket",qty:4,min:10},
+  {id:12,name:"Karton Bardak",cat:"Ambalaj",unit:"Adet",qty:107,min:50},
+  {id:13,name:"Kapak",cat:"Ambalaj",unit:"Adet",qty:88,min:40},
+  {id:14,name:"Pipet",cat:"Ambalaj",unit:"Paket",qty:18,min:20},
+  {id:15,name:"Büyük Poşet",cat:"Ambalaj",unit:"Adet",qty:7,min:10},
+  {id:16,name:"Küçük Poşet",cat:"Ambalaj",unit:"Adet",qty:8,min:10},
+  {id:17,name:"Kolonyalı Mendil",cat:"Ambalaj",unit:"Paket",qty:90,min:30},
+  {id:18,name:"Pide Uzun Kutu",cat:"Ambalaj",unit:"Adet",qty:0,min:5},
+  {id:19,name:"Pide Kare Kutu",cat:"Ambalaj",unit:"Adet",qty:24,min:10},
+  {id:20,name:"Peçete (Kare)",cat:"Ambalaj",unit:"Paket",qty:69,min:30},
+  {id:21,name:"Tabak Kağıdı",cat:"Ambalaj",unit:"Adet",qty:64,min:20},
+  {id:22,name:"Tuvalet Kağıdı",cat:"Kırtasiye",unit:"Rulo",qty:12,min:10},
+  {id:23,name:"Dispenser",cat:"Temizlik",unit:"Adet",qty:22,min:10},
+  {id:24,name:"Havlu Peçete",cat:"Temizlik",unit:"Paket",qty:1,min:5},
+  {id:25,name:"Büyük Boy Çöp Torbası",cat:"Temizlik",unit:"Paket",qty:14,min:10},
+  {id:26,name:"Şeker 5kg Balküpü",cat:"Gıda",unit:"Kg",qty:312,min:50},
+  {id:27,name:"Nişasta",cat:"Gıda",unit:"Kg",qty:153,min:30},
+  {id:28,name:"Naneli Şeker",cat:"Gıda",unit:"Paket",qty:0,min:5},
+  {id:29,name:"Çay",cat:"Gıda",unit:"Paket",qty:7,min:10},
+  {id:30,name:"Çamaşır Suyu",cat:"Temizlik",unit:"Şişe",qty:34,min:10},
+  {id:31,name:"Porçöz",cat:"Temizlik",unit:"Şişe",qty:0,min:5},
+  {id:32,name:"Yağçöz",cat:"Temizlik",unit:"Şişe",qty:4,min:5},
+  {id:33,name:"Lavabo Aç",cat:"Temizlik",unit:"Adet",qty:0,min:3},
+  {id:34,name:"Çırpacak Sos İçin",cat:"Gıda",unit:"Adet",qty:4,min:5},
+  {id:35,name:"POS Rulo (56x30)",cat:"Kırtasiye",unit:"Rulo",qty:10,min:5},
+  {id:36,name:"Yazıcı Rulosu",cat:"Kırtasiye",unit:"Rulo",qty:3,min:5},
+  {id:37,name:"Tülbent",cat:"Temizlik",unit:"Paket",qty:22,min:10},
+  {id:38,name:"Üstüpü",cat:"Temizlik",unit:"Paket",qty:6,min:5},
+  {id:39,name:"Folyo",cat:"Kırtasiye",unit:"Rulo",qty:0,min:5},
+  {id:40,name:"Streç (16'lı)",cat:"Ambalaj",unit:"Paket",qty:7,min:5},
+  {id:41,name:"Cam Bardak (36'lı)",cat:"Ambalaj",unit:"Paket",qty:6,min:3},
+  {id:42,name:"Kokteyl Bardak",cat:"Ambalaj",unit:"Adet",qty:6,min:5},
+  {id:43,name:"Tabak (12'li)",cat:"Ambalaj",unit:"Paket",qty:130,min:20},
+  {id:44,name:"Cola",cat:"İçecek",unit:"Şişe",qty:40,min:20},
+  {id:45,name:"Fanta",cat:"İçecek",unit:"Şişe",qty:1,min:10},
+  {id:46,name:"Zero",cat:"İçecek",unit:"Şişe",qty:12,min:10},
+  {id:47,name:"Diet",cat:"İçecek",unit:"Şişe",qty:0,min:5},
+  {id:48,name:"Sprite",cat:"İçecek",unit:"Şişe",qty:6,min:10},
+  {id:49,name:"Cappy Karışık",cat:"İçecek",unit:"Şişe",qty:12,min:10},
+  {id:50,name:"Cappy Vişne",cat:"İçecek",unit:"Şişe",qty:4,min:5},
+  {id:51,name:"Cappy Şeftali",cat:"İçecek",unit:"Şişe",qty:2,min:5},
+  {id:52,name:"Fuse Tea Şeftali",cat:"İçecek",unit:"Şişe",qty:11,min:10},
+  {id:53,name:"Fuse Tea Limon",cat:"İçecek",unit:"Şişe",qty:10,min:10},
+  {id:54,name:"Su",cat:"İçecek",unit:"Şişe",qty:20,min:15},
+  {id:55,name:"Soda",cat:"İçecek",unit:"Şişe",qty:3,min:5},
+  {id:56,name:"Sünger (12'li)",cat:"Temizlik",unit:"Paket",qty:9,min:5},
+  {id:57,name:"Scotch Brite (20'li)",cat:"Temizlik",unit:"Paket",qty:15,min:5},
+  {id:58,name:"Bulaşık Teli",cat:"Temizlik",unit:"Paket",qty:0,min:5},
+  {id:59,name:"Ayran Süzgeç",cat:"Paslanmaz",unit:"Adet",qty:2,min:3},
+  {id:60,name:"Çırpacak Ayran",cat:"Gıda",unit:"Adet",qty:4,min:5},
+  {id:61,name:"Un",cat:"Gıda",unit:"Kg",qty:64,min:20},
+  {id:62,name:"Maske",cat:"Temizlik",unit:"Adet",qty:0,min:10},
+  {id:63,name:"Dezenfektan El",cat:"Temizlik",unit:"Şişe",qty:20,min:10},
+  {id:64,name:"Dezenfektan Yer",cat:"Temizlik",unit:"Şişe",qty:5,min:5},
+  {id:65,name:"Yağ",cat:"Gıda",unit:"Lt",qty:58,min:20}
+];
+
+let products = JSON.parse(localStorage.getItem('depoPro2') || 'null') || INIT.map(p=>({...p}));
+let moves = JSON.parse(localStorage.getItem('depoMoves2') || '[]');
+
+function save() {
+  localStorage.setItem('depoPro2', JSON.stringify(products));
+  localStorage.setItem('depoMoves2', JSON.stringify(moves.slice(-300)));
+  document.getElementById('lastUpdate').textContent = new Date().toLocaleString('tr-TR');
+}
+
+function badgeClass(c) {
+  return {Ambalaj:'b-ambalaj',İçecek:'b-icecek',Temizlik:'b-temizlik',Gıda:'b-gida',Kırtasiye:'b-kirtasiye',Paslanmaz:'b-paslanmaz',Diğer:'b-diger'}[c]||'b-diger';
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab===name));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id==='view-'+name));
+  if (name==='movements') renderMoves();
+  if (name==='reports') renderReports();
+}
+
+function renderProducts() {
+  const q = document.getElementById('search').value.toLowerCase();
+  const cat = document.getElementById('filterCat').value;
+  const sort = document.getElementById('sortBy').value;
+  let list = products.filter(p => (!q || p.name.toLowerCase().includes(q)) && (!cat || p.cat===cat));
+
+  if (sort==='name') list.sort((a,b)=>a.name.localeCompare(b.name,'tr'));
+  else if (sort==='qty-desc') list.sort((a,b)=>b.qty-a.qty);
+  else if (sort==='qty-asc') list.sort((a,b)=>a.qty-b.qty);
+  else if (sort==='critical') list.sort((a,b)=>(a.qty<=a.min?0:1)-(b.qty<=b.min?0:1)||a.qty-b.qty);
+
+  const tb = document.getElementById('tbody');
+  const empty = document.getElementById('empty');
+  tb.innerHTML = '';
+  if (!list.length) { empty.style.display='block'; return; }
+  empty.style.display='none';
+
+  list.forEach(p => {
+    const zero = p.qty===0, low = p.qty>0 && p.qty<=p.min;
+    const pct = p.min>0 ? Math.min(100, Math.round(p.qty/p.min*100)) : 100;
+    const barColor = zero?'#ef4444':low?'#f97316':'#10b981';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><div class="pname">${esc(p.name)}</div></td>
+      <td><span class="badge ${badgeClass(p.cat)}">${p.cat}</span></td>
+      <td class="hide-sm unit">${p.unit||'Adet'}</td>
+      <td class="hide-sm">${p.min}</td>
+      <td>
+        <div class="progress"><div class="progress-bar" style="width:${pct}%;background:${barColor}"></div></div>
+        <span class="qty ${zero?'zero':low?'low':''}">${p.qty}</span>
+      </td>
+      <td class="actions">
+        <button class="btn btn-sm btn-primary" onclick="openStock(${p.id})">Stok</button>
+        <button class="btn btn-sm btn-secondary" onclick="openProduct(${p.id})">Düzenle</button>
+        <button class="btn btn-sm btn-danger" onclick="del(${p.id})">Sil</button>
+      </td>`;
+    tb.appendChild(tr);
+  });
+
+  document.getElementById('sTotal').textContent = products.length;
+  document.getElementById('sStock').textContent = products.reduce((s,p)=>s+p.qty,0).toLocaleString('tr-TR');
+  document.getElementById('sLow').textContent = products.filter(p=>p.qty>0 && p.qty<=p.min).length;
+  document.getElementById('sZero').textContent = products.filter(p=>p.qty===0).length;
+}
+
+function renderMoves() {
+  const el = document.getElementById('movementsList');
+  if (!moves.length) { el.innerHTML = '<div class="empty">Henüz hareket kaydı yok</div>'; return; }
+  el.innerHTML = moves.slice(0,80).map(m => {
+    const d = new Date(m.date).toLocaleString('tr-TR');
+    const cls = m.type==='in'?'hist-in':'hist-out';
+    const sign = m.type==='in'?'+':'−';
+    return `<div class="hist-item">
+      <div><strong>${esc(m.productName)}</strong><div style="color:var(--muted);font-size:.75rem">${d}${m.note?' · '+esc(m.note):''}</div></div>
+      <div class="${cls}">${sign}${m.amount}<br><small style="font-weight:400">${m.before} → ${m.after}</small></div>
+    </div>`;
+  }).join('');
+}
+
+function renderReports() {
+  const cats = {};
+  products.forEach(p => {
+    if (!cats[p.cat]) cats[p.cat] = {count:0, stock:0, low:0};
+    cats[p.cat].count++;
+    cats[p.cat].stock += p.qty;
+    if (p.qty <= p.min) cats[p.cat].low++;
+  });
+  document.getElementById('reportBody').innerHTML = Object.entries(cats).map(([c,d]) => `
+    <tr>
+      <td><span class="badge ${badgeClass(c)}">${c}</span></td>
+      <td>${d.count}</td>
+      <td>${d.stock.toLocaleString('tr-TR')}</td>
+      <td>${d.low}</td>
+    </tr>
+  `).join('');
+}
+
+function esc(s){return (s||'').replace(/[&<>"']/g,m=>({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[m]));}
+
+function openProduct(id) {
+  document.getElementById('productModal').classList.add('active');
+  if (id) {
+    const p = products.find(x=>x.id===id);
+    document.getElementById('pModalTitle').textContent = 'Ürün Düzenle';
+    document.getElementById('editId').value = id;
+    document.getElementById('pName').value = p.name;
+    document.getElementById('pCat').value = p.cat;
+    document.getElementById('pUnit').value = p.unit||'Adet';
+    document.getElementById('pQty').value = p.qty;
+    document.getElementById('pMin').value = p.min;
+  } else {
+    document.getElementById('pModalTitle').textContent = 'Yeni Ürün';
+    document.getElementById('editId').value = '';
+    document.getElementById('pName').value = '';
+    document.getElementById('pUnit').value = 'Adet';
+    document.getElementById('pQty').value = 0;
+    document.getElementById('pMin').value = 10;
+  }
+}
+function closeModal(){ document.getElementById('productModal').classList.remove('active'); }
+
+function saveProduct() {
+  const name = document.getElementById('pName').value.trim();
+  if (!name) return alert('Ürün adı girin');
+  const data = {
+    name, cat: document.getElementById('pCat').value,
+    unit: document.getElementById('pUnit').value.trim()||'Adet',
+    qty: Math.max(0, +document.getElementById('pQty').value||0),
+    min: Math.max(0, +document.getElementById('pMin').value||0)
+  };
+  const eid = document.getElementById('editId').value;
+  if (eid) {
+    Object.assign(products.find(p=>p.id==eid), data);
+  } else {
+    products.push({id: products.length?Math.max(...products.map(p=>p.id))+1:1, ...data});
+  }
+  save(); closeModal(); renderProducts();
+}
+
+function del(id) {
+  if (!confirm('Silinsin mi?')) return;
+  products = products.filter(p=>p.id!==id);
+  save(); renderProducts();
+}
+
+function openStock(id) {
+  const p = products.find(x=>x.id===id);
+  document.getElementById('stockId').value = id;
+  document.getElementById('stockInfo').textContent = `${p.name} · Mevcut: ${p.qty} ${p.unit||'Adet'}`;
+  document.getElementById('stockAmt').value = 1;
+  document.getElementById('stockNote').value = '';
+  document.getElementById('stockModal').classList.add('active');
+}
+function closeStock(){ document.getElementById('stockModal').classList.remove('active'); }
+
+function doMove(type) {
+  const id = +document.getElementById('stockId').value;
+  const amt = Math.max(1, +document.getElementById('stockAmt').value||1);
+  const note = document.getElementById('stockNote').value.trim();
+  const p = products.find(x=>x.id===id);
+  const before = p.qty;
+  if (type==='in') p.qty += amt;
+  else p.qty = Math.max(0, p.qty - amt);
+  moves.unshift({date:new Date().toISOString(), productId:id, productName:p.name, type, amount:amt, before, after:p.qty, note});
+  save(); closeStock(); renderProducts();
+}
+
+function exportData() {
+  const data = {products, moves, exported: new Date().toISOString()};
+  const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `depo-yedek-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+
+function importData() {
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = '.json';
+  input.onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if (data.products) products = data.products;
+        if (data.moves) moves = data.moves;
+        save(); renderProducts();
+        alert('Veriler yüklendi');
+      } catch { alert('Dosya okunamadı'); }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+document.querySelectorAll('.overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target===el) el.classList.remove('active'); });
+});
+
+renderProducts();
+</script>
+</body>
+</html>
